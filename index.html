@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>₹1 Scratch Lottery</title>
+<style>
+body{
+  margin:0;
+  font-family: Arial;
+  background:#0a0a0a;
+  color:white;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+.card{
+  width:95%;
+  max-width:420px;
+  background:#111;
+  padding:20px;
+  border-radius:20px;
+  box-shadow:0 0 30px gold;
+  text-align:center;
+}
+input,button{
+  padding:12px;
+  font-size:16px;
+  border-radius:10px;
+  border:none;
+  margin:10px 0;
+}
+button{
+  background:gold;
+  font-weight:bold;
+}
+#scratchArea{
+  margin-top:20px;
+  width:300px;
+  height:150px;
+  background:#333;
+  border-radius:15px;
+  position:relative;
+  margin-left:auto;
+  margin-right:auto;
+}
+#result{
+  position:absolute;
+  inset:0;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  font-size:22px;
+  color:lime;
+  z-index:1;
+  text-align:center;
+  white-space:pre-line;
+}
+canvas{
+  position:absolute;
+  inset:0;
+  border-radius:15px;
+  z-index:2;
+}
+.hidden{display:none;}
+</style>
+</head>
+
+<body>
+
+<div class="card" id="login">
+  <h2>🔐 Login</h2>
+  <input type="password" id="pass" placeholder="Enter Password">
+  <button onclick="login()">Login</button>
+  <p id="err" style="color:red"></p>
+</div>
+
+<div class="card hidden" id="lottery">
+  <h2>🎉 ₹1 Scratch Lottery</h2>
+  <p>Entry Fee: ₹1<br>Prize: ₹10</p>
+
+  <div id="scratchArea">
+    <div id="result"></div>
+    <canvas id="canvas"></canvas>
+  </div>
+
+  <p id="msg"></p>
+</div>
+
+<script>
+const luckyNumbers = [5,76,35,11,0,91,37];
+
+function login(){
+  if(document.getElementById("pass").value==="1234"){
+    if(localStorage.getItem("played")){
+      document.getElementById("err").innerText="Already played!";
+      return;
+    }
+    document.getElementById("login").classList.add("hidden");
+    document.getElementById("lottery").classList.remove("hidden");
+    initScratch();
+  }else{
+    document.getElementById("err").innerText="Wrong password";
+  }
+}
+
+function initScratch(){
+  const canvas = document.getElementById("canvas");
+  const ctx = canvas.getContext("2d");
+  canvas.width = 300;
+  canvas.height = 150;
+
+  ctx.fillStyle = "#999";
+  ctx.fillRect(0,0,300,150);
+  ctx.fillStyle = "#000";
+  ctx.font = "20px Arial";
+  ctx.fillText("SCRATCH HERE",80,80);
+
+  const win = Math.random() < 0.3;
+  const number = win
+    ? luckyNumbers[Math.floor(Math.random()*luckyNumbers.length)]
+    : Math.floor(Math.random()*100);
+
+  document.getElementById("result").innerText =
+    win ? "🎉 YOU WIN ₹10\nLucky Number: "+number
+        : "❌ TRY AGAIN\nBetter Luck Next Time";
+
+  let scratching=false;
+  canvas.addEventListener("touchstart",()=>scratching=true);
+  canvas.addEventListener("touchend",()=>{
+    scratching=false;
+    localStorage.setItem("played","true");
+    document.getElementById("msg").innerText="One time chance used";
+  });
+  canvas.addEventListener("touchmove",(e)=>{
+    if(!scratching) return;
+    const rect=canvas.getBoundingClientRect();
+    const x=e.touches[0].clientX-rect.left;
+    const y=e.touches[0].clientY-rect.top;
+    ctx.globalCompositeOperation="destination-out";
+    ctx.beginPath();
+    ctx.arc(x,y,15,0,Math.PI*2);
+    ctx.fill();
+  });
+}
+</script>
+
+</body>
+               </html>
